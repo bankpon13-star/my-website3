@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>บวกเลขแสนสนุก - Jamasu</title>
+    <link href="https://fonts.googleapis.com" rel="stylesheet">
+    <style>
+        :root { --primary: #FF6B6B; --secondary: #FF9A8B; --accent: #4834d4; --success: #2ecc71; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            font-family: 'Itim', cursive; 
+            background: linear-gradient(135deg, #FFDEE9 0%, #B5FFFC 100%); 
+            display: flex; justify-content: center; align-items: center; 
+            min-height: 100vh; margin: 0; padding: 15px; overflow-x: hidden;
+        }
+
+        .game-card { 
+            background: white; padding: 25px 20px; border-radius: 25px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15); text-align: center; 
+            width: 100%; max-width: 400px; border: 6px solid var(--secondary);
+        }
+
+        h1 { color: var(--primary); font-size: 1.6rem; margin: 0 0 15px 0; }
+        
+        .math-box { 
+            font-size: 3.5rem; margin: 10px 0; color: var(--accent); 
+            text-shadow: 2px 2px #dff9fb; line-height: 1.2;
+        }
+
+        /* ปรับ Input ให้เหมาะกับมือถือ */
+        input { 
+            width: 100%; padding: 15px; font-size: 1.5rem; 
+            border: 3px solid #f0932b; border-radius: 15px; 
+            text-align: center; outline: none; margin-bottom: 10px;
+            appearance: none; -webkit-appearance: none;
+        }
+
+        .btn { 
+            background: var(--success); color: white; border: none; 
+            padding: 18px; border-radius: 50px; font-size: 1.3rem; 
+            cursor: pointer; width: 100%; font-family: 'Itim', cursive;
+            box-shadow: 0 5px #27ae60; transition: 0.1s;
+        }
+        .btn:active { transform: translateY(3px); box-shadow: 0 2px #27ae60; }
+
+        #game-screen, #result-screen { display: none; }
+
+        /* ตารางรองรับจอเล็ก */
+        .rank-table { 
+            width: 100%; margin-top: 15px; border-collapse: collapse; 
+            font-size: 0.95rem; border-radius: 12px; overflow: hidden;
+        }
+        .rank-table th { background: #f0932b; color: white; padding: 10px; }
+        .rank-table td { padding: 8px; border-bottom: 1px solid #eee; background: #fff; }
+        .rank-table tr:first-child td { background: #fff4d1; font-weight: bold; color: #e67e22; }
+
+        .credit { 
+            margin-top: 20px; color: #636e72; font-size: 1rem; 
+            font-weight: bold; background: rgba(255,255,255,0.8); 
+            padding: 8px 20px; border-radius: 20px; border: 2px solid var(--secondary);
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-card">
+    <div id="start-screen">
+        <h1>🎮 เกมบวกเลข 🎮</h1>
+        <p style="margin-bottom:15px; color:#636e72;">เก็บสถิติ TOP 10</p>
+        <input type="text" id="player-name" placeholder="ใส่ชื่อเล่นตรงนี้" maxlength="10">
+        <button class="btn" onclick="startGame()">เริ่มเล่น!</button>
+    </div>
+
+    <div id="game-screen">
+        <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:0.9rem;">
+            <span id="p-display">👤 : </span>
+            <span id="q-number">ข้อที่ 1/10</span>
+        </div>
+        <div class="math-box" id="math-question">? + ?</div>
+        <input type="number" id="user-input" pattern="\d*" inputmode="numeric" placeholder="คำตอบ">
+        <button class="btn" onclick="checkAnswer()">ส่งคำตอบ</button>
+    </div>
+
+    <div id="result-screen">
+        <h2 style="margin:0; color:var(--accent);">🏆 อันดับสูงสุด 🏆</h2>
+        <table class="rank-table">
+            <thead><tr><th>ที่</th><th>ชื่อ</th><th>คะแนน</th></tr></thead>
+            <tbody id="leaderboard-body"></tbody>
+        </table>
+        <button class="btn" style="margin-top:15px; background:#3498db; box-shadow:0 5px #2980b9;" onclick="location.reload()">เล่นใหม่อีกครั้ง</button>
+    </div>
+</div>
+
+<div class="credit">🚀 Created By Jamasu</div>
+
+<script>
+    let score = 0, currentQ = 1, ans = 0, playerName = "";
+    const maxQ = 10;
+
+    function startGame() {
+        let name = document.getElementById('player-name').value.trim();
+        if (!name) { alert("กรุณาใส่ชื่อก่อนเริ่มเกมนะครับ"); return; }
+        playerName = name;
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('game-screen').style.display = 'block';
+        document.getElementById('p-display').innerText = `👤: ${playerName}`;
+        createQuiz();
+    }
+
+    function createQuiz() {
+        if (currentQ > maxQ) { finishGame(); return; }
+        document.getElementById('q-number').innerText = `ข้อที่ ${currentQ}/${maxQ}`;
+        let a = Math.floor(Math.random() * 20) + 1, b = Math.floor(Math.random() * 20) + 1;
+        ans = a + b;
+        document.getElementById('math-question').innerText = `${a} + ${b}`;
+        let input = document.getElementById('user-input');
+        input.value = '';
+        input.focus();
+    }
+
+    function checkAnswer() {
+        let val = parseInt(document.getElementById('user-input').value);
+        if (isNaN(val)) return;
+        if (val === ans) score++;
+        currentQ++;
+        createQuiz();
+    }
+
+    function finishGame() {
+        document.getElementById('game-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        saveRank(playerName, score);
+        showLeaderboard();
+    }
+
+    function saveRank(n, s) {
+        let list = JSON.parse(localStorage.getItem('JamasuMobileRank') || "[]");
+        list.push({ n, s, t: Date.now() });
+        list.sort((a,b) => b.s - a.s || b.t - a.t);
+        localStorage.setItem('JamasuMobileRank', JSON.stringify(list.slice(0, 10)));
+    }
+
+    function showLeaderboard() {
+        let list = JSON.parse(localStorage.getItem('JamasuMobileRank') || "[]");
+        let html = "";
+        for(let i=0; i<10; i++) {
+            html += `<tr><td>${i+1}</td><td>${list[i] ? list[i].n : '-'}</td><td>${list[i] ? list[i].s : '-'}</td></tr>`;
+        }
+        document.getElementById('leaderboard-body').innerHTML = html;
+    }
+
+    document.getElementById('user-input').addEventListener('keypress', e => e.key === 'Enter' && checkAnswer());
+</script>
+</body>
+</html>
